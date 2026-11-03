@@ -10,8 +10,8 @@
 
 
 # 1. Load required modules (update these names based on your cluster's environment)
-module load sratoolkit  # add version
-module load pigz        # add version 
+module load sratoolkit/2.11 
+# pigz 2.4       
 #######################################################################################################
 # Acessions text file
 TXT=
