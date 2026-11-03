@@ -2,7 +2,7 @@
 #SBATCH --job-name=sra_download
 #SBATCH --output=logs/sra_%A_%a.out
 #SBATCH --error=logs/sra_%A_%a.err
-#SBATCH --array=1-100%20          # Adjust range to match the number of lines in your accessions.txt (e.g., 1 to total rows), and %20 limits simultaneous downloads to avoid hammering NCBI.
+#SBATCH --array=1-128%20          # Adjust range to match the number of lines in your accessions.txt (e.g., 1 to total rows), and %20 limits simultaneous downloads to avoid hammering NCBI.
 #SBATCH --cpus-per-task=8         # Number of CPU cores for fasterq-dump and pigz compression
 #SBATCH --mem=32G                 # RAM allocation (adjust based on dataset size)
 #SBATCH --time=04:00:00           # Time limit per task
@@ -10,11 +10,11 @@
 
 
 # 1. Load required modules (update these names based on your cluster's environment)
-module load sratoolkit/2.11 
+module load SRAtoolkit/2.11
 # pigz 2.4       
 #######################################################################################################
 # Acessions text file
-TXT=
+TXT=acessions.txt
 
 # Read the specific accession for this array task
 ACC=$(sed -n "${SLURM_ARRAY_TASK_ID}p" $TXT)
