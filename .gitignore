@@ -3,3 +3,4 @@ NCBI_wrangling.md
 *.csv
 *.pdf
 *.txt
+logs/
