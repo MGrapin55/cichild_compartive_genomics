@@ -22,11 +22,12 @@ flowchart TD;
 *Description of software and sample selection choices and any inital QC*  
 
 ### Trimming 
+* ```Trimmomatic```
 
 
 
 ### Alignment 
-
+* ```BWA-mem```
 
 
 ### Formating
