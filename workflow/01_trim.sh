@@ -1,11 +1,13 @@
 #!/bin/bash
-#SBATCH --time=168:00:00
-#SBATCH --job-name=TRIM
-#SBATCH --error=./std.err/%x.%J.err
-#SBATCH --output=./std.out/%x.%J.out
+#SBATCH --time=168:00:00          
+#SBATCH --job-name=FASTP
+#SBATCH --error=./logs/%x.%J.err
+#SBATCH --output=./logs/%x.%J.out
+#SBATCH --mail-user=your_email@university.edu
+#SBATCH --mail-type=END,FAIL
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=32
+#SBATCH --cpus-per-task=32 
 #SBATCH --mem=128gb
 #SBATCH --partition=batch
 
@@ -13,7 +15,7 @@
 # Software (Trimmomatic, Fastqc, MultiQC, and GNU Parallel)
 module load trimmomatic/0.39
 module load fastqc/0.12
-module load multiqc/py27/1.8
+module load multiqc/py37/1.8
 module load gnu-parallel/20220722
 
 #==================================================================#
@@ -21,12 +23,13 @@ module load gnu-parallel/20220722
 #==================================================================#
 
 # Path templates for your data, outputs, and accession list (Change to your paths)
-WKDIR="/work/moorelab/bfadool2/cichlid_cg/sra_data/cichlid_comparative_genomics/fastq_output"
-OUTDIR="/work/moorelab/bfadool2/cichlid_cg/sra_data/cichlid_comparative_genomics/trimmed_reads"
-ACC_FILE="/work/moorelab/bfadool2/cichlid_cg/sra_data/cichlid_comparative_genomics/accession_numbers.txt"
+WKDIR="./fastq_output/"
+OUTDIR="$HOME/results/malinski_trimmed"
+ACC_FILE="./fastq_output/accessions.txt"
 
 # Trimmomatic Parameters in String Format
 PARAM="ILLUMINACLIP:TruSeq3-PE.fa:2:30:10 LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36"
+# error with the IlluminaClip param
 
 # Threads per parallel job (8 cores per job)
 N=8
@@ -48,7 +51,7 @@ mapfile -t ACCESSIONS < "$ACC_FILE"
 # Run GNU Parallel using proper array expansion (${ACCESSIONS[@]})
 printf "%s\n" "${ACCESSIONS[@]}" | parallel -j $J "
     echo 'Processing accession: {}'
-
+    
     trimmomatic PE \
         -threads $N \
         -phred33 \
