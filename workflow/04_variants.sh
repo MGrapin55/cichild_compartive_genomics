@@ -12,8 +12,13 @@
 #SBATCH --partition=batch
 
 # Environment Setup
-# https://github.com/brwnj/freebayes-nf/tree/master
-module load apptainer
+module load git/2.56
+module load nextflow/22.10
+
+# Clone the git repo and set path 
+# git clone https://github.com/brwnj/freebayes-nf
+
+export NXF_DEFAULT_DSL=1
 
 
 #==================================================================#
@@ -24,15 +29,19 @@ module load apptainer
 WKDIR="./bamMarked_output/"
 OUTDIR="$HOME/results/malinski_VCF"
 
+# Git Repo Path 
+WORKFLOW=
 
 # Create output directories
 mkdir -p "${OUTDIR}"
 
-# Run the next flow pipeline
-nextflow run brwnj/freebayes-nf -latest -resume -profile docker \
+# Run nextflow engine
+nextflow run ${WORKFLOW}/main.nf \
+    -resume \
     --alignments '*.bam' \
     --fasta $REF \
     --outdir $OUTDIR
+
 
 # Additional parameters, or getting the nextflow engine up and running. 
 # Can always just use regular freebayes or parallel wrapper script if this is to hard. 
