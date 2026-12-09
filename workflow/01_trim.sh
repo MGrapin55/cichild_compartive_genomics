@@ -1,27 +1,29 @@
 #!/bin/bash
-#SBATCH --time=168:00:00          
-#SBATCH --job-name=FASTP
+#SBATCH --time=168:00:00
+#SBATCH --job-name=TRIM
 #SBATCH --error=./std.err/%x.%J.err
 #SBATCH --output=./std.out/%x.%J.out
-#SBATCH --mail-user=your_email@university.edu
-#SBATCH --mail-type=END,FAIL
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=32 
+#SBATCH --cpus-per-task=32
 #SBATCH --mem=128gb
 #SBATCH --partition=batch
 
 # Environment Setup
 # Software (Trimmomatic, Fastqc, MultiQC, and GNU Parallel)
+module load trimmomatic/0.39
+module load fastqc/0.12
+module load multiqc/py27/1.8
+module load gnu-parallel/20220722
 
 #==================================================================#
 # Purpose: Trim samples with trimmomatic and evaluate with fastqc
 #==================================================================#
 
 # Path templates for your data, outputs, and accession list (Change to your paths)
-WKDIR="$HOME/data/sra_raw"
-OUTDIR="$HOME/results/malinski_trimmed"
-ACC_FILE="$HOME/data/accessions.txt"
+WKDIR="/work/moorelab/bfadool2/cichlid_cg/sra_data/cichlid_comparative_genomics/fastq_output"
+OUTDIR="/work/moorelab/bfadool2/cichlid_cg/sra_data/cichlid_comparative_genomics/trimmed_reads"
+ACC_FILE="/work/moorelab/bfadool2/cichlid_cg/sra_data/cichlid_comparative_genomics/accession_numbers.txt"
 
 # Trimmomatic Parameters in String Format
 PARAM="ILLUMINACLIP:TruSeq3-PE.fa:2:30:10 LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36"
@@ -31,8 +33,6 @@ N=8
 
 # Number of Jobs to run in Parallel (4 jobs * 8 threads = 32 cores matching --cpus-per-task=32)
 J=4
-
-TRIMMOMATIC_JAR="/path/to/trimmomatic.jar" # Or just use "trimmomatic" if it is in your PATH
 
 #############################################################
 ##                 DIRECTORY SETUP                         ##
@@ -48,14 +48,14 @@ mapfile -t ACCESSIONS < "$ACC_FILE"
 # Run GNU Parallel using proper array expansion (${ACCESSIONS[@]})
 printf "%s\n" "${ACCESSIONS[@]}" | parallel -j $J "
     echo 'Processing accession: {}'
-    
-    java -jar $TRIMMOMATIC_JAR PE \
+
+    trimmomatic PE \
         -threads $N \
         -phred33 \
-        $WKDIR/{}/{}.R1.fastq.gz \
-        $WKDIR/{}/{}.R2.fastq.gz \
-        $OUTDIR/PAIRED/{}/{}.R1.paired.fastq.gz $OUTDIR/UNPAIRED/{}/{}.R1.unpaired.fastq.gz \
-        $OUTDIR/PAIRED/{}/{}.R2.paired.fastq.gz $OUTDIR/UNPAIRED/{}/{}.R2.unpaired.fastq.gz \
+        $WKDIR/{}/{}_1.fastq.gz \
+        $WKDIR/{}/{}_2.fastq.gz \
+        $OUTDIR/PAIRED/{}/{}_1.paired.fastq.gz $OUTDIR/UNPAIRED/{}/{}_1.unpaired.fastq.gz \
+        $OUTDIR/PAIRED/{}/{}_2.paired.fastq.gz $OUTDIR/UNPAIRED/{}/{}_2.unpaired.fastq.gz \
         $PARAM
 "
 
