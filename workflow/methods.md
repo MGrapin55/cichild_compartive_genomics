@@ -33,19 +33,20 @@ flowchart TD;
 ### Formating
 * ```samtools```
 * ```picard```
+* ```qualimap```
 
 
 
 ### Variant Calling 
-* ```Free Bayes```
+* ```Free Bayes```  
+* nf module implementation for parallel calls
 
 *Describing the QC  measures*   
 
 ## Downstream Analysis
 
 ### Fst Calculations 
-* ```VCFtools```
-
+* ```VCFtools```  
 
 
 ### Annotation 
