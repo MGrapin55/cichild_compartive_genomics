@@ -3,7 +3,7 @@ module load bwa-mem2/2.3
 bwa-mem2 index /work/moorelab/bfadool2/cichlid_cg/raw_cichlid_sequence/genome/genome/M_zebra_UMD2.fasta
 
 #!/bin/bash
-#SBATCH --time=24:00:00
+#SBATCH --time=48:00:00
 #SBATCH --job-name=BWA
 #SBATCH --error=./logs/%x.%J.err
 #SBATCH --output=./logs/%x.%J.out
@@ -57,7 +57,7 @@ printf "%s\n" "${ACCESSIONS[@]}"
 # Run GNU Parallel using {} as the placeholder for each accession
 printf "%s\n" "${ACCESSIONS[@]}" | parallel -j "$J" "
     echo 'Processing accession: {}'
-    bwa-mem2 mem -t $N $REF $FASTQ_DIR/{}/{}_1.fastq.gz $FASTQ_DIR/{}/{}_2.fastq.gz | \
+    bwa-mem2 mem -t $N $REF $FASTQ_DIR/{}/{}_1.paired.fastq.gz $FASTQ_DIR/{}/{}_2.paired.fastq.gz | \
     samtools sort -@ $ST_T -o $OUTDIR/BAM/{}.sorted.bam -
 "
 
